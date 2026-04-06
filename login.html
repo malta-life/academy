@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matla Academy · Admin</title>
+<link rel="icon" href="../../assets/images/pam_transparent_final.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+<script src="../db.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#080d1a;--navy-mid:#0f1f40;
+  --gold:#f59e0b;--blue:#2563eb;--green:#10b981;--red:#e8431a;
+  --text-1:#f1f5f9;--text-2:#94a3b8;--text-3:#475569;
+  --border:rgba(255,255,255,0.09);--surface:rgba(255,255,255,0.05);
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text-1);-webkit-font-smoothing:antialiased}
+
+.shell{display:flex;min-height:100vh}
+
+/* ── Brand panel ── */
+.brand{
+  width:420px;flex-shrink:0;
+  background:linear-gradient(160deg,#050b18 0%,#0a1835 45%,#122060 100%);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;padding:3rem 2.75rem;
+}
+.brand::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:50px 50px;pointer-events:none;
+}
+.orb{position:absolute;border-radius:50%;filter:blur(72px);pointer-events:none}
+.o1{width:320px;height:320px;background:rgba(37,99,235,0.22);top:-80px;right:-60px}
+.o2{width:220px;height:220px;background:rgba(245,158,11,0.14);bottom:-60px;left:-60px}
+.brand-inner{position:relative;z-index:1}
+.brand-logo{width:68px;height:68px;object-fit:contain;margin-bottom:1.75rem;
+  filter:drop-shadow(0 0 18px rgba(245,158,11,0.4));animation:glow 3.5s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 14px rgba(245,158,11,0.35))}50%{filter:drop-shadow(0 0 28px rgba(245,158,11,0.65))}}
+.brand-tag{font-size:0.67rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:0.5rem}
+.brand-title{font-family:'Sora',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.15;margin-bottom:0.6rem}
+.brand-title span{color:var(--gold)}
+.brand-slogan{font-size:0.84rem;color:rgba(255,255,255,0.42);line-height:1.65;margin-bottom:2rem;max-width:260px}
+.brand-feats{display:flex;flex-direction:column;gap:0.6rem}
+.bf{display:flex;align-items:center;gap:0.6rem;font-size:0.79rem;color:rgba(255,255,255,0.45)}
+.bf i{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:0.72rem;flex-shrink:0}
+
+/* ── Form panel ── */
+.form-side{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem;overflow-y:auto}
+.card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:20px;
+  width:100%;max-width:400px;padding:2.25rem 2rem}
+
+.card-tag{font-size:0.67rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:0.4rem}
+.card-title{font-family:'Sora',sans-serif;font-size:1.55rem;font-weight:800;color:var(--text-1);margin-bottom:0.3rem}
+.card-sub{font-size:0.81rem;color:var(--text-2);margin-bottom:1.75rem;line-height:1.55}
+
+.step{display:none}.step.active{display:block}
+
+.fg{margin-bottom:1.15rem}
+.fl{display:block;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);margin-bottom:0.42rem}
+.inp{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;
+  color:var(--text-1);font-family:'DM Sans',sans-serif;font-size:0.9rem;padding:0.72rem 1rem;outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,0.18)}
+.inp::placeholder{color:var(--text-3)}
+.inp-wrap{position:relative}.inp-wrap .inp{padding-right:2.8rem}
+.eye{position:absolute;right:0.85rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-3);cursor:pointer;font-size:0.85rem;padding:0.2rem}
+.eye:hover{color:var(--text-2)}
+.err{font-size:0.73rem;color:#f87171;margin-top:0.35rem;display:none}
+.err.on{display:block}
+
+.otp-row{display:flex;gap:0.5rem;justify-content:center;margin:1.2rem 0}
+.otp-c{width:48px;height:52px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  color:var(--text-1);font-family:'Sora',sans-serif;font-size:1.3rem;font-weight:800;
+  text-align:center;outline:none;transition:border-color 0.2s,box-shadow 0.2s}
+.otp-c:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,0.18)}
+
+.btn{width:100%;padding:0.82rem;border-radius:11px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:700;transition:all 0.2s}
+.btn-prim{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff}
+.btn-prim:hover{background:linear-gradient(135deg,#1e40af,#1d4ed8);transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,0.3)}
+.btn-prim:active{transform:translateY(0)}
+.btn-prim:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-2);margin-top:0.65rem}
+.btn-ghost:hover{background:var(--surface);color:var(--text-1)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:sp 0.7s linear infinite;vertical-align:middle;margin-right:0.35rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.div{display:flex;align-items:center;gap:0.7rem;color:var(--text-3);font-size:0.74rem;margin:1rem 0}
+.div::before,.div::after{content:'';flex:1;height:1px;background:var(--border)}
+.ft{text-align:center;font-size:0.74rem;color:var(--text-3);margin-top:1.4rem}
+.ft a{color:var(--text-2);text-decoration:none}.ft a:hover{color:var(--text-1)}
+
+/* ── Role modal ── */
+.rm-ov{position:fixed;inset:0;z-index:500;background:rgba(4,7,18,0.75);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:1rem}
+.rm-ov.show{display:flex}
+.rm-box{background:#0f1828;border:1px solid rgba(255,255,255,0.1);border-radius:22px;
+  padding:2.25rem 2rem;max-width:460px;width:100%;text-align:center}
+.rm-logo{width:52px;height:52px;object-fit:contain;margin:0 auto 1rem;display:block;
+  filter:drop-shadow(0 0 14px rgba(245,158,11,0.45));animation:glow 3s ease-in-out infinite}
+.rm-badge{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.66rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#fbbf24;
+  padding:0.28rem 0.75rem;border-radius:99px;margin-bottom:0.8rem}
+.rm-dot{width:6px;height:6px;border-radius:50%;background:#fbbf24;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+.rm-title{font-family:'Sora',sans-serif;font-size:1.15rem;font-weight:800;color:var(--text-1);margin-bottom:0.25rem}
+.rm-sub{font-size:0.79rem;color:var(--text-2);margin-bottom:1.65rem;line-height:1.55}
+.rm-cards{display:flex;gap:0.75rem}
+.rm-card{flex:1;padding:1.1rem 0.75rem;background:rgba(255,255,255,0.04);
+  border:2px solid var(--border);border-radius:14px;cursor:pointer;
+  transition:border-color 0.2s,background 0.2s,transform 0.18s;text-align:center}
+.rm-card:hover{border-color:var(--blue);background:rgba(37,99,235,0.08);transform:translateY(-2px)}
+.rm-card-ico{font-size:1.6rem;margin-bottom:0.5rem}
+.rm-card-tag{font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:var(--text-3);margin-bottom:0.15rem}
+.rm-card-title{font-family:'Sora',sans-serif;font-size:0.83rem;font-weight:800;color:var(--text-1);margin-bottom:0.2rem}
+.rm-card-desc{font-size:0.68rem;color:var(--text-3);line-height:1.4}
+
+@media(max-width:720px){.brand{display:none}.form-side{padding:1.25rem}}
+</style>
+</head>
+<body>
+
+<!-- Role picker overlay -->
+<div class="rm-ov" id="rmOv">
+  <div class="rm-box">
+    <img src="../../assets/images/pam_transparent_final.png" alt="PAM" class="rm-logo">
+    <div class="rm-badge"><div class="rm-dot"></div> Elevated Access</div>
+    <div class="rm-title">Welcome Back, <span id="rmName"></span></div>
+    <div class="rm-sub">You have elevated access. Choose the portal you're signing into today.</div>
+    <div class="rm-cards">
+      <div class="rm-card" onclick="enterAs('student')">
+        <div class="rm-card-ico">🎓</div>
+        <div class="rm-card-tag">Portal</div>
+        <div class="rm-card-title">Student</div>
+        <div class="rm-card-desc">Access courses &amp; your learning journey</div>
+      </div>
+      <div class="rm-card" onclick="enterAs('L&D')">
+        <div class="rm-card-ico">📚</div>
+        <div class="rm-card-tag">Admin Role</div>
+        <div class="rm-card-title">Learning &amp; Dev</div>
+        <div class="rm-card-desc">Manage courses, content &amp; students</div>
+      </div>
+      <div class="rm-card" onclick="enterAs('IT')">
+        <div class="rm-card-ico">💻</div>
+        <div class="rm-card-tag">Admin Role</div>
+        <div class="rm-card-title">IT</div>
+        <div class="rm-card-desc">System tools &amp; data management</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- Brand -->
+  <div class="brand">
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="brand-inner">
+      <img src="../../assets/images/pam_transparent_final.png" alt="PAM" class="brand-logo">
+      <div class="brand-tag">Matla Life · Admin Portal</div>
+      <div class="brand-title">Matla<br><span>Academy</span></div>
+      <div class="brand-slogan">The JFA to FA Accelerator Programme — empowering South Africa's next generation of Financial Advisors.</div>
+      <div class="brand-feats">
+        <div class="bf"><i class="fas fa-users"></i> Student management &amp; masterfiles</div>
+        <div class="bf"><i class="fas fa-chart-bar"></i> Live analytics &amp; performance reports</div>
+        <div class="bf"><i class="fas fa-book-open"></i> Course editing &amp; content uploads</div>
+        <div class="bf"><i class="fas fa-file-pdf"></i> PDF exports &amp; registers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-side">
+    <div class="card">
+
+      <!-- Step 1 -->
+      <div class="step active" id="s1">
+        <div class="card-tag">Admin &amp; Staff Access</div>
+        <div class="card-title">Sign in to<br>Matla Academy</div>
+        <div class="card-sub">Enter your credentials to continue to the admin portal.</div>
+
+        <div class="fg">
+          <label class="fl" for="inEmail">Email address</label>
+          <input id="inEmail" type="email" class="inp" placeholder="you@matlalife.co.za"
+            autocomplete="username" onkeydown="if(event.key==='Enter')doStep1()">
+          <div class="err" id="errEmail"></div>
+        </div>
+        <div class="fg">
+          <label class="fl" for="inPwd">Password</label>
+          <div class="inp-wrap">
+            <input id="inPwd" type="password" class="inp" placeholder="••••••••"
+              autocomplete="current-password" onkeydown="if(event.key==='Enter')doStep1()">
+            <button class="eye" type="button" onclick="toggleEye()"><i class="fas fa-eye" id="eyeIcon"></i></button>
+          </div>
+          <div class="err" id="errPwd"></div>
+        </div>
+        <div class="err" id="errGen" style="margin-bottom:0.75rem"></div>
+
+        <button class="btn btn-prim" id="btnS1" onclick="doStep1()">
+          Continue <i class="fas fa-arrow-right" style="margin-left:4px"></i>
+        </button>
+        <div class="div">or</div>
+        <button class="btn btn-ghost" onclick="location.href='register.html'">
+          <i class="fas fa-user-plus" style="margin-right:6px"></i> Create Account
+        </button>
+        <div class="ft">Student login? <a href="../index.html">Academy portal &rarr;</a></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" id="s2">
+        <div class="card-tag">Identity Verification</div>
+        <div class="card-title">Enter OTP</div>
+        <div class="card-sub">Code sent to <strong id="otpAddr"></strong><br>
+          <small style="color:var(--text-3)">Demo code: <strong style="color:var(--gold)">123456</strong></small>
+        </div>
+
+        <div class="otp-row">
+          <input class="otp-c" maxlength="1" type="text" inputmode="numeric" oninput="oi(this,0)" onkeydown="ok(event,0)">
+          <input class="otp-c" maxlength="1" type="text" inputmode="numeric" oninput="oi(this,1)" onkeydown="ok(event,1)">
+          <input class="otp-c" maxlength="1" type="text" inputmode="numeric" oninput="oi(this,2)" onkeydown="ok(event,2)">
+          <input class="otp-c" maxlength="1" type="text" inputmode="numeric" oninput="oi(this,3)" onkeydown="ok(event,3)">
+          <input class="otp-c" maxlength="1" type="text" inputmode="numeric" oninput="oi(this,4)" onkeydown="ok(event,4)">
+          <input class="otp-c" maxlength="1" type="text" inputmode="numeric" oninput="oi(this,5)" onkeydown="ok(event,5)">
+        </div>
+        <div class="err" id="errOtp" style="text-align:center;margin-bottom:0.75rem"></div>
+
+        <button class="btn btn-prim" id="btnS2" onclick="doOTP()">Verify &amp; Sign In</button>
+        <button class="btn btn-ghost" onclick="backToS1()">
+          <i class="fas fa-arrow-left" style="margin-right:6px"></i> Back
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Redirect if already admin-logged-in ──
+(function() {
+  try {
+    const s = JSON.parse(localStorage.getItem('matla_admin_session') || '{}');
+    if (s.email && Date.now() - (s.loginAt || 0) < 8 * 3600000) {
+      location.href = 'index.html';
+    }
+  } catch(e) {}
+})();
+
+const SUPERADMINS = ['tshepangm@matlalife.co.za', 'nkululeko.gumata@gmail.com'];
+let _email = '';
+
+function isSuperAdmin(email) {
+  return SUPERADMINS.includes((email || '').toLowerCase().trim());
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('on', !!msg);
+}
+
+function clearErrs() {
+  ['errEmail','errPwd','errGen','errOtp'].forEach(id => showErr(id, ''));
+}
+
+function toggleEye() {
+  const inp = document.getElementById('inPwd');
+  const ico = document.getElementById('eyeIcon');
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  ico.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+}
+
+function setBtn(id, loading) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  if (loading) {
+    btn._orig = btn.innerHTML;
+    btn.innerHTML = '<span class="spin"></span> Please wait…';
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn._orig || btn.innerHTML;
+    btn.disabled = false;
+  }
+}
+
+function doStep1() {
+  clearErrs();
+  const email = (document.getElementById('inEmail')?.value || '').trim().toLowerCase();
+  const pwd   = (document.getElementById('inPwd')?.value   || '').trim();
+
+  if (!email || !email.includes('@')) { showErr('errEmail', 'Enter a valid email address.'); return; }
+  if (!pwd)                           { showErr('errPwd',   'Password is required.'); return; }
+
+  setBtn('btnS1', true);
+
+  setTimeout(() => {
+    setBtn('btnS1', false);
+
+    // Superadmins — bypass password, go straight to OTP
+    if (isSuperAdmin(email)) {
+      _email = email;
+      document.getElementById('otpAddr').textContent = email;
+      showStep('s2');
+      document.querySelector('.otp-c')?.focus();
+      return;
+    }
+
+    // Check DB
+    if (typeof MatlaDB !== 'undefined') {
+      const user = MatlaDB.validateLogin(email, pwd);
+      if (!user) {
+        showErr('errGen', 'Incorrect email or password. Please try again.');
+        return;
+      }
+      if (!MatlaDB.isAdmin(email)) {
+        showErr('errGen', 'Your account does not have admin access. Contact a superadmin.');
+        return;
+      }
+      if (user.approved === false) {
+        showErr('errGen', 'Admin access pending approval. Contact a superadmin.');
+        return;
+      }
+      _email = email;
+      document.getElementById('otpAddr').textContent = email;
+      showStep('s2');
+      document.querySelector('.otp-c')?.focus();
+      return;
+    }
+
+    // No DB — allow any email/password for demo
+    _email = email;
+    document.getElementById('otpAddr').textContent = email;
+    showStep('s2');
+    document.querySelector('.otp-c')?.focus();
+  }, 600);
+}
+
+function backToS1() {
+  clearErrs();
+  document.querySelectorAll('.otp-c').forEach(c => c.value = '');
+  showStep('s1');
+}
+
+function oi(el, idx) {
+  el.value = el.value.replace(/[^0-9]/g, '');
+  if (el.value) {
+    const next = document.querySelectorAll('.otp-c')[idx + 1];
+    if (next) next.focus(); else doOTP();
+  }
+}
+
+function ok(e, idx) {
+  if (e.key === 'Backspace') {
+    const cells = document.querySelectorAll('.otp-c');
+    if (!cells[idx].value && idx > 0) { cells[idx-1].focus(); cells[idx-1].value = ''; }
+  }
+  if (e.key === 'Enter') doOTP();
+}
+
+function getOTP() {
+  return Array.from(document.querySelectorAll('.otp-c')).map(c => c.value).join('');
+}
+
+function doOTP() {
+  clearErrs();
+  const otp = getOTP();
+  if (otp.length < 6) { showErr('errOtp', 'Enter all 6 digits.'); return; }
+  if (otp !== '123456') { showErr('errOtp', 'Incorrect code. Demo code: 123456'); return; }
+
+  setBtn('btnS2', true);
+
+  setTimeout(() => {
+    const isSuper = isSuperAdmin(_email);
+    const isAdmin = (typeof MatlaDB !== 'undefined') ? MatlaDB.isAdmin(_email) : false;
+
+    if (isSuper || isAdmin) {
+      setBtn('btnS2', false);
+      const firstName = _email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).split(' ')[0];
+      document.getElementById('rmName').textContent = firstName;
+      document.getElementById('rmOv').classList.add('show');
+    } else {
+      // No admin access found — still go straight to portal for demo
+      setBtn('btnS2', false);
+      saveSessionAndGo('L&D');
+    }
+  }, 500);
+}
+
+function enterAs(role) {
+  document.getElementById('rmOv').classList.remove('show');
+  if (role === 'student') {
+    localStorage.setItem('userEmail', _email);
+    if (typeof MatlaDB !== 'undefined') MatlaDB.startSession(_email, 'student');
+    location.href = '../home.html';
+  } else {
+    saveSessionAndGo(role);
+  }
+}
+
+function saveSessionAndGo(role) {
+  if (typeof MatlaDB !== 'undefined') {
+    MatlaDB.startAdminSession(_email, role);
+  } else {
+    localStorage.setItem('matla_admin_session', JSON.stringify({
+      email: _email, role, loginAt: Date.now()
+    }));
+  }
+  location.href = 'index.html';
+}
+</script>
+</body>
+</html>
